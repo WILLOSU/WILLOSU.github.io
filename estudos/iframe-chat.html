@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chat da Gabi dentro do One · caderno do William</title>
-<meta name="description" content="Como colocar um chat pronto dentro de outro sistema usando iframe, explicado do meu jeito.">
+<title>Um chat dentro do outro: iframe · caderno do William</title>
+<meta name="description" content="Como colocar um chat pronto dentro de outro sistema com iframe, explicado do meu jeito com um exemplo de laboratório de FIV.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
@@ -120,7 +120,7 @@
   <header>
     <span class="etiqueta">caderno de estudo · trabalho</span>
     <h1>Um chat dentro do outro: <span>iframe</span></h1>
-    <p class="subtitulo">O que eu entendi da conversa dos devs sobre levar o chat da Gabi para dentro do One.</p>
+    <p class="subtitulo">O que eu entendi de uma reunião de devs sobre levar um chat pronto para dentro de outro sistema. Os nomes são inventados, num exemplo de laboratório de FIV (fertilização in vitro) de embriões.</p>
     <p class="data">William de Sousa Mota · 01/12/2026</p>
   </header>
 
@@ -128,8 +128,10 @@
     <p>// sumário</p>
     <ol>
       <li><a href="#nome">O nome certo</a></li>
+      <li><a href="#cenario">O cenário</a></li>
       <li><a href="#caminhos">Os dois caminhos</a></li>
-      <li><a href="#frases">As frases</a></li>
+      <li><a href="#reuniao">A reunião, frase por frase</a></li>
+      <li><a href="#seguranca">Segurança</a></li>
       <li><a href="#dicionario">Dicionário</a></li>
       <li><a href="#bolso">Frase de bolso</a></li>
     </ol>
@@ -141,91 +143,231 @@
     <p class="frase-chave">Pesquisar sempre como iframe, senão não acho nada.</p>
   </section>
 
+  <section id="cenario">
+    <h2><span class="num">02</span>O cenário (nomes inventados)</h2>
+    <div class="grade">
+      <div class="cartao"><div class="sigla">LabSys</div>O sistema interno do laboratório. Onde o técnico cadastra a coleta, os embriões e emite o laudo.</div>
+      <div class="cartao"><div class="sigla">Portal do Produtor</div>O site do cliente. Onde o pecuarista vê os resultados dos embriões dele.</div>
+      <div class="cartao"><div class="sigla">Will</div>O assistente de chat. Conversa com o produtor e já guarda todas as conversas.</div>
+    </div>
+    <p><strong>A pergunta da reunião:</strong> como colocar o chat do Will dentro do LabSys?</p>
+  </section>
+
   <section id="caminhos">
-    <h2><span class="num">02</span>Os dois caminhos</h2>
-    <p>O time quer o chat da Gabi dentro do One. Tem dois jeitos de fazer.</p>
+    <h2><span class="num">03</span>Os dois caminhos</h2>
     <h3>Caminho A: integração por endpoint (mais trabalho)</h3>
 <pre class="desenho">
- ┌──────── ONE ─────────┐          ┌──── GABI ────┐
- │ tela de chat feita   │──envia──►│ endpoint 1   │
- │ do zero no One       │◄──busca──│ endpoint 2   │
- └──────────────────────┘          └──────────────┘
-   <span class="q">o One faz a tela e conversa com a Gabi</span>
+ ┌─────── LabSys ───────┐          ┌────── WILL ───────┐
+ │ tela de chat feita   │──envia──►│ endpoint: enviar  │
+ │ do zero no LabSys    │◄──busca──│ endpoint: buscar  │
+ └──────────────────────┘          └───────────────────┘
+   <span class="q">o LabSys faz a tela e conversa com o Will</span>
 </pre>
-    <h3>Caminho B: iframe (o escolhido na conversa)</h3>
+    <p>O LabSys faz uma tela de chat do zero e conversa com o Will por <strong>dois endpoints</strong>: um pra enviar mensagem e outro pra buscar a conversa.</p>
+    <h3>Caminho B: iframe (o escolhido na reunião)</h3>
 <pre class="desenho">
- ┌─────────────── ONE ────────────────┐
- │  página da apólice                 │
+ ┌────────────── LabSys ──────────────┐
+ │  página do laudo da FIV            │
  │  ┌────── janela (iframe) ───────┐  │
  │  │  chat que já existe          │  │
- │  │  no projeto da Gabi          │  │
+ │  │  no projeto do Will          │  │
  │  └──────────────────────────────┘  │
  └────────────────────────────────────┘
-   <span class="q">o One só abre uma janela pro chat pronto</span>
+   <span class="q">o LabSys só abre uma janela pro chat pronto</span>
 </pre>
-    <p>A Gabi já salva as conversas e as sessões. Então em vez de criar dois endpoints, o One só "abre uma janela" pro chat que já existe.</p>
+    <p>O Will já tem a tela de chat pronta. O LabSys só abre uma janela pra ela, com uma linha de HTML.</p>
+    <p class="frase-chave">Caminho A = construir o chat de novo. Caminho B = abrir uma janela pro chat que já existe.</p>
   </section>
 
-  <section id="frases">
-    <h2><span class="num">03</span>As frases onde eu boiei</h2>
+  <section id="reuniao">
+    <h2><span class="num">04</span>A reunião, frase por frase</h2>
+    <p>As falas abaixo estão reescritas com os nomes inventados. Embaixo de cada uma, o que eu entendi.</p>
 
     <div class="cartao">
-      <p class="fala">"Vai ter uma tela lá na Gabi e a gente importa esse fragmento de HTML dentro do One."</p>
-      <p>A tela de chat fica no projeto da Gabi. O One não refaz essa tela, só mostra ela num quadradinho. O "fragmento de HTML" é a linha do <code>&lt;iframe&gt;</code>.</p>
+      <p class="fala">"Ter o chat pra conversar, testando com F5. Trazer essa conversa pro LabSys. Vamos fazer o endpoint entre os dois sistemas?"</p>
+      <p>A primeira ideia foi o Caminho A: ligar os dois sistemas por endpoint.</p>
+      <p><strong>Testar com F5</strong> = recarregar a página e ver se a conversa continua lá.</p>
+      <p>Também falaram em <strong>conectar com MCP de fora</strong>, que é ligar uma IA a outros programas por regras de conversa. Isso fica pro meu projeto 2.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"O Will já tem esse histórico. No ambiente de teste, quando você volta, as mensagens já estão salvas. Já salva as sessões."</p>
+      <p>O Will já faz a parte difícil: <strong>persistir</strong> (guardar de verdade) as mensagens e as sessões.</p>
+      <p><strong>Sessão</strong> = uma conversa do começo ao fim, de uma pessoa.</p>
 <pre class="desenho">
-&lt;iframe src="<span class="v">endereço-do-chat-da-gabi</span>"&gt;&lt;/iframe&gt;   <span class="q">← a "janela"</span>
+ conversa: [ oi ] [ meu laudo? ] [ saiu ontem ]
+        │
+        │  aperta F5 (recarrega a página)
+        ▼
+ conversa: [ oi ] [ meu laudo? ] [ saiu ontem ]   <span class="q">← continua lá</span>
 </pre>
     </div>
 
     <div class="cartao">
-      <p class="fala">"Importar muito iframe dentro do frame."</p>
-      <p>É a preocupação com o visual. Uma página de fora dentro do One pode ficar com cor, fonte e tamanho diferentes do resto da tela. Cada lugar onde a janela aparece pode precisar de um ajuste próprio.</p>
-    </div>
-
-    <div class="cartao">
-      <p class="fala">"Você pode colocar o iframe numa gota, que é o botão do zap… se mudar as cores, a gente contorna passando por tag."</p>
-      <p><strong>Gota:</strong> a bolinha flutuante no canto da tela, igual ao botão de WhatsApp dos sites. O chat abre quando clica nela.</p>
-      <p><strong>Passar por tag:</strong> mandar a cor junto no endereço da janela. A página da Gabi lê esse valor e muda a cor sozinha.</p>
+      <p class="fala">"Podemos ter um endpoint de recuperar essas conversas por página."</p>
+      <p><strong>Por página</strong> (paginação) = buscar a conversa em pedaços, em vez de tudo de uma vez. Assim fica leve, mesmo com milhares de mensagens.</p>
 <pre class="desenho">
- src=".../chat<span class="v">?cor=azul</span>"      <span class="q">→ no One, chat azul</span>
- src=".../chat<span class="v">?cor=laranja</span>"   <span class="q">→ no Corp, chat laranja</span>
+ buscar?pagina=1  ──►  mensagens 1 a 20
+ buscar?pagina=2  ──►  mensagens 21 a 40
+ buscar?pagina=3  ──►  mensagens 41 a 60
 </pre>
     </div>
 
     <div class="cartao">
-      <p class="fala">"Quem mexe no One nem sabe o que é Gabi!"</p>
-      <p>Com o iframe, quem trabalha no One não precisa conhecer o código da Gabi. Cada time cuida do seu projeto. O One só tem uma linha apontando pro chat.</p>
+      <p class="fala">"Se não for iframe, aí é um endpoint pra mandar mensagem e outro pra recuperar a conversa."</p>
+      <p>É o resumo do Caminho A: <strong>2 endpoints</strong>, mais a tela de chat inteira pra construir no LabSys.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"O iframe é um pedaço de código de fora dentro do seu projeto: o labsys chamando o chat-teste.will."</p>
+      <p>Um site (o LabSys) mostra dentro dele uma página de <strong>outro endereço</strong> (o chat do Will).</p>
+      <p>São dois endereços diferentes. Isso vai importar na parte de segurança.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Vai ter uma tela lá no Will e a gente importa esse fragmento de HTML dentro do LabSys."</p>
+      <p>A tela de chat fica no projeto do Will. O LabSys não refaz nada, só coloca a linha do <code>&lt;iframe&gt;</code>.</p>
+<pre class="desenho">
+&lt;iframe src=&quot;https://chat-teste.will.exemplo.com/chat&quot;&gt;&lt;/iframe&gt;   <span class="q">← a "janela"</span>
+</pre>
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Aí todas as chamadas de endpoint são feitas por essa página."</p>
+      <p>Quem chama os endpoints é a página do chat, lá dentro da janela. O LabSys não chama nenhum endpoint do Will.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"No LabSys é só adicionar uma linha com a tag do iframe. É bem mais simples que fazer uma integração com API."</p>
+      <p>Uma linha contra uma tela inteira mais 2 endpoints. Por isso o Caminho B ganhou.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Se no futuro precisar colocar no Portal do Produtor, é alterar uma linha."</p>
+      <p>O mesmo chat entra em outro sistema colando a mesma linha. Ninguém refaz o chat.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Selecionar a div onde você quer o chat e colocar a linha do iframe ali."</p>
+      <p><strong>div</strong> = uma caixa da página. Você escolhe a caixa e põe a janela dentro.</p>
+<pre class="desenho">
+ ┌─── página do laudo ────┐
+ │  dados do embrião      │
+ │  ┌── div do chat ──┐   │
+ │  │  aqui entra a   │   │
+ │  │  janela         │   │
+ │  └─────────────────┘   │
+ └────────────────────────┘
+</pre>
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Importar muito iframe dentro do frame: o padrão visual pode ser afetado, com particularidades em lugares específicos."</p>
+      <p>É a preocupação com o visual. Uma página de fora pode ficar com cor, fonte e tamanho diferentes do resto da tela.</p>
+      <p>Cada lugar onde a janela aparece pode precisar de um ajuste próprio.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Existe uma div que é comum a todos os projetos. O iframe ficaria dentro da div do laudo emitido, pra troca de mensagens."</p>
+      <p>A resposta à preocupação: todos os sistemas já têm uma caixa padrão. A janela entra sempre nela, então o visual fica igual em todo lugar.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Você pode colocar o iframe numa gota, que é o botão do zap. Ou na página. Se mudar as cores, dá pra contornar passando pela tag do iframe."</p>
+      <p><strong>Gota</strong> = a bolinha flutuante no canto da tela, igual ao botão de WhatsApp dos sites. O chat abre quando clica nela.</p>
+      <p><strong>Passar pela tag</strong> = mandar a cor junto no endereço da janela. A página do Will lê o valor e faz um <code>if</code> pra trocar a cor.</p>
+<pre class="desenho">
+ ┌────── página do LabSys ──────┐
+ │                              │
+ │  conteúdo da página          │
+ │                   ( ● )      │   <span class="q">← a gota: clica e o chat abre</span>
+ │                              │
+ └──────────────────────────────┘
+</pre>
+<pre class="desenho">
+ src=".../chat<span class="v">?cor=azul</span>"      <span class="q">→ no LabSys, chat azul</span>
+ src=".../chat<span class="v">?cor=verde</span>"     <span class="q">→ no Portal do Produtor, chat verde</span>
+</pre>
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Eu prefiro iframe, pra vocês não terem dor de cabeça. Quem mexe no LabSys nem sabe o que é o Will!"</p>
+      <p>Com o iframe, quem trabalha no LabSys não precisa conhecer o código do Will. Cada time cuida do seu projeto.</p>
+      <p>O LabSys só tem uma linha apontando pro chat.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Aquilo foi feito com a intenção de ser um motion, não é um design consolidado."</p>
+      <p><strong>Motion</strong> = uma animação de exemplo feita pelo design. Mostra a ideia, mas não é a tela final aprovada.</p>
+
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Vulnerabilidade? É uma página dentro da outra, então toda a segurança tem que ficar dentro do chat do Will."</p>
+      <p>Como o chat é outra página, quem protege o chat é o projeto do Will, não o LabSys.</p>
+
     </div>
 
   </section>
 
+  <section id="seguranca">
+    <h2><span class="num">05</span>Segurança</h2>
+    <p><strong>O risco levantado:</strong> alguém copia a linha do iframe e cola num site que não é do laboratório.</p>
+    <p><strong>A ideia:</strong> o servidor do chat recusa abrir dentro de sites de fora.</p>
+<pre class="desenho">
+ site do laboratório  ──►  abre o chat?  ──►  <span class="v">SIM</span>
+ site estranho        ──►  abre o chat?  ──►  <span class="q">NÃO</span>
+</pre>
+    <div class="cartao">
+      <strong>Duas proteções diferentes:</strong>
+      <ul>
+        <li><code>frame-ancestors</code>: diz <strong>quais sites podem abrir</strong> a página do chat dentro de uma janela.</li>
+        <li><strong>CORS</strong>: diz <strong>quais sites podem chamar os endpoints</strong> do chat.</li>
+      </ul>
+      Na reunião falaram em CORS. Pra janela, quem bloqueia de verdade é o <code>frame-ancestors</code>.
+    </div>
+  </section>
 
   <section id="dicionario">
-    <h2><span class="num">04</span>Dicionário</h2>
+    <h2><span class="num">06</span>Dicionário</h2>
     <div class="grade">
-      <div class="cartao"><div class="sigla">Gabi</div>A assistente com IA que atende o cliente no WhatsApp.<div class="exemplo">Faz subscrição, proposta e emissão conversando.</div></div>
-      <div class="cartao"><div class="sigla">One</div><div class="som">"uã"</div>O sistema interno onde o Granter trabalha.<div class="exemplo">Onde ficam as solicitações.</div></div>
-      <div class="cartao"><div class="sigla">Corp</div><div class="som">"córp"</div>O portal do cliente.<div class="exemplo">Onde o cliente vê e aprova a proposta.</div></div>
-      <div class="cartao"><div class="sigla">Staging</div><div class="som">"estêidjin"</div>Ambiente de teste. Uma cópia do sistema real.<div class="exemplo">A Gabi de teste não atende cliente de verdade.</div></div>
-      <div class="cartao"><div class="sigla">iframe</div><div class="som">"ái-freime"</div>Uma janela que mostra outro site dentro da sua página.<div class="exemplo">O chat da Gabi aparecendo dentro da tela da apólice no One.</div></div>
-      <div class="cartao"><div class="sigla">Endpoint</div><div class="som">"endi-póint"</div>Um endereço que você chama pra fazer uma coisa só.<div class="exemplo">"Enviar mensagem" e "buscar conversa" seriam dois endpoints.</div></div>
-      <div class="cartao"><div class="sigla">Tag</div><div class="som">"tégui"</div>Uma marcação do HTML, como <code>&lt;div&gt;</code> e <code>&lt;iframe&gt;</code>.<div class="exemplo">Na conversa também chamaram de "tag" o valor <code>?cor=azul</code>.</div></div>
-      <div class="cartao"><div class="sigla">div</div><div class="som">"dív"</div>Uma caixa na página onde você coloca coisas.<div class="exemplo">A caixa da apólice emitida, onde a janela entraria.</div></div>
+      <div class="cartao"><div class="sigla">Will</div>O assistente de chat do exemplo.<div class="exemplo">Conversa com o produtor e guarda as conversas.</div></div>
+      <div class="cartao"><div class="sigla">LabSys</div>O sistema interno do exemplo.<div class="exemplo">Onde o técnico emite o laudo da FIV.</div></div>
+      <div class="cartao"><div class="sigla">Staging</div><div class="som">"estêidjin"</div>Ambiente de teste, uma cópia do sistema real.<div class="exemplo">O chat-teste do Will não atende cliente de verdade.</div></div>
+      <div class="cartao"><div class="sigla">iframe</div><div class="som">"ái-freime"</div>Uma janela que mostra outro site dentro da sua página.<div class="exemplo">O chat do Will dentro da página do laudo.</div></div>
+      <div class="cartao"><div class="sigla">Endpoint</div><div class="som">"endi-póint"</div>Um endereço que você chama pra fazer uma coisa só.<div class="exemplo">"Enviar mensagem" e "buscar conversa".</div></div>
+      <div class="cartao"><div class="sigla">Tag</div><div class="som">"tégui"</div>Uma marcação do HTML, como <code>&lt;div&gt;</code> e <code>&lt;iframe&gt;</code>.<div class="exemplo">Na reunião, também chamaram de "tag" o valor <code>?cor=azul</code>.</div></div>
+      <div class="cartao"><div class="sigla">div</div><div class="som">"dív"</div>Uma caixa da página onde você coloca coisas.<div class="exemplo">A caixa do laudo onde a janela entra.</div></div>
       <div class="cartao"><div class="sigla">Gota</div>O botão redondo flutuante no canto da tela.<div class="exemplo">A bolinha verde de WhatsApp dos sites.</div></div>
-      <div class="cartao"><div class="sigla">Motion</div><div class="som">"môuxion"</div>Uma animação de exemplo do design. Não é a tela final aprovada.<div class="exemplo">O chat no design era só ideia, não regra.</div></div>
-      <div class="cartao"><div class="sigla">CORS</div><div class="som">"córs"</div>O porteiro do servidor: decide quais sites podem chamar seus endpoints.<div class="exemplo">Uma API que só aceita chamada que vem do próprio site.</div></div>
+      <div class="cartao"><div class="sigla">Motion</div><div class="som">"môuxion"</div>Uma animação de exemplo do design. Não é a tela final aprovada.<div class="exemplo">O chat no design era ideia, não regra.</div></div>
+      <div class="cartao"><div class="sigla">iframe protegido</div>A janela que só abre dentro dos sites que o chat permite.<div class="exemplo">Feito com <code>frame-ancestors</code>.</div></div>
+      <div class="cartao"><div class="sigla">CORS</div><div class="som">"córs"</div>O porteiro do servidor: decide quais sites podem chamar os endpoints.<div class="exemplo">Os endpoints do Will só aceitam chamada do LabSys.</div></div>
+      <div class="cartao"><div class="sigla">Sessão</div>Uma conversa do começo ao fim, de uma pessoa.<div class="exemplo">Volta amanhã e a conversa continua.</div></div>
+      <div class="cartao"><div class="sigla">Persistir</div>Guardar de verdade, num arquivo ou banco.<div class="exemplo">Aperta F5 e nada se perde.</div></div>
+      <div class="cartao"><div class="sigla">Paginação</div>Buscar uma lista em pedaços.<div class="exemplo">Página 1 = mensagens 1 a 20.</div></div>
+      <div class="cartao"><div class="sigla">F5</div>A tecla que recarrega a página.<div class="exemplo">Serve pra testar se a conversa foi salva.</div></div>
+      <div class="cartao"><div class="sigla">MCP</div>Regras pra uma IA usar outros programas.<div class="exemplo">Fica pro projeto 2.</div></div>
     </div>
   </section>
 
   <section id="bolso">
-    <h2><span class="num">05</span>Frase de bolso</h2>
-    <p class="frase-chave">Em vez de construir o chat de novo, o One abre uma janela pro chat que a Gabi já tem.</p>
+    <h2><span class="num">07</span>Frase de bolso</h2>
+    <p class="frase-chave">Em vez de construir o chat de novo, o LabSys abre uma janela pro chat que o Will já tem.</p>
 <pre class="desenho">
-   ┌─────── ONE ───────┐
-   │  ┌── janela ───┐  │      <span class="q">quem cuida do chat?</span>
-   │  │    Gabi     │  │  ──► o projeto da Gabi
-   │  └─────────────┘  │      o One só tem 1 linha
-   └───────────────────┘
+ ┌───── LabSys ──────┐
+ │  ┌── janela ───┐  │      <span class="q">quem cuida do chat?</span>
+ │  │    Will     │  │  ──► o projeto do Will
+ │  └─────────────┘  │      o LabSys só tem 1 linha
+ └───────────────────┘
 </pre>
   </section>
 
