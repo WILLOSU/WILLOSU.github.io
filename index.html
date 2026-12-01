@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudos e projetos · William de Sousa Mota</title>
+<meta name="description" content="Índice com todas as páginas de estudo e projetos do William de Sousa Mota.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* mesma paleta do ia-do-zero: vermelho + cinza prata */
+    --papel: #f7f7f7;
+    --tinta: #222222;
+    --tinta-suave: #5f6061;
+    --linha: #d6d6d7;
+    --destaque: #a31f34;
+    --destaque-fundo: #f8e8eb;
+    --raio: 10px;
+    --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+    --texto: "Comic Sans MS", "Comic Neue", cursive, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--papel); color: var(--tinta);
+    font-family: var(--texto); font-size: 17px; line-height: 1.65;
+  }
+  .pagina { max-width: 820px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header { border-bottom: 2px solid var(--tinta); padding-bottom: 28px; margin-bottom: 36px; }
+  .etiqueta {
+    display: inline-block; font-family: var(--mono); font-size: 13px;
+    background: var(--tinta); color: var(--papel); padding: 3px 10px; border-radius: 4px;
+  }
+  h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; margin: 16px 0 10px; letter-spacing: -0.02em; }
+  h1 span { color: var(--destaque); }
+  .subtitulo { color: var(--tinta-suave); margin: 0; }
+
+  section { margin-bottom: 44px; }
+  h2 { font-size: 26px; margin: 0 0 16px; display: flex; align-items: baseline; gap: 12px; }
+  h2 .num { font-family: var(--mono); font-size: 15px; color: var(--destaque); }
+
+  /* destaques */
+  .destaques { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .destaques a {
+    display: block; text-decoration: none; color: var(--tinta);
+    background: #fff; border: 1px solid var(--linha); border-left: 4px solid var(--destaque);
+    border-radius: var(--raio); padding: 16px 18px;
+  }
+  .destaques a:hover { background: var(--destaque-fundo); }
+  .destaques strong { display: block; font-size: 19px; }
+  .destaques small { color: var(--tinta-suave); font-size: 15px; }
+
+  /* busca */
+  .busca {
+    width: 100%; font-family: var(--mono); font-size: 15px; padding: 10px 14px;
+    border: 1px solid var(--linha); border-radius: 999px; background: #fff; margin-bottom: 14px;
+  }
+  .busca:focus { outline: none; border-color: var(--destaque); }
+
+  /* lista de páginas */
+  .lista { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .lista a {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    text-decoration: none; color: var(--tinta); background: #fff;
+    border: 1px solid var(--linha); border-radius: var(--raio); padding: 10px 14px;
+  }
+  .lista a:hover { border-color: var(--destaque); color: var(--destaque); }
+  .lista .onde { font-family: var(--mono); font-size: 11px; color: var(--tinta-suave); }
+  .vazio { display: none; font-family: var(--mono); font-size: 14px; color: var(--tinta-suave); }
+
+  footer {
+    border-top: 2px solid var(--tinta); padding-top: 20px; margin-top: 60px;
+    font-size: 14px; color: var(--tinta-suave);
+  }
+  footer a { color: var(--destaque); }
+
+  @media (max-width: 520px) { body { font-size: 16px; } }
+</style>
+</head>
+<body>
+<main class="pagina">
+
+  <header>
+    <span class="etiqueta">caderno de estudo · índice</span>
+    <h1>Estudos e projetos do <span>William</span></h1>
+    <p class="subtitulo">Todas as minhas páginas num lugar só.</p>
+  </header>
+
+  <section>
+    <h2><span class="num">01</span>Destaques</h2>
+    <div class="destaques">
+      <a href="https://willosu.github.io/PortifolioA/"><strong>Portfólio</strong><small>quem eu sou e o que eu faço</small></a>
+      <a href="https://willosu.github.io/ia-do-zero/"><strong>Fundamentos de IA</strong><small>caderno de estudo autoral</small></a>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>Estudos do trabalho</h2>
+    <p class="subtitulo" style="margin-bottom:14px">O que eu aprendo no dia a dia como desenvolvedor, explicado do meu jeito.</p>
+    <ul class="lista">
+      <li><a href="estudos/iframe-chat.html"><span class="nome">Um chat dentro do outro: iframe</span><span class="onde">dez/2026</span></a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>Todas as páginas</h2>
+    <input class="busca" type="search" placeholder="buscar pelo nome..." aria-label="Buscar página pelo nome">
+    <ul class="lista" id="todas">
+      <li><a href="https://willosu.github.io/Anna-Bella/"><span class="nome">Anna-Bella</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/Aportifolio/"><span class="nome">Aportifolio</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/AppCalculadora/"><span class="nome">AppCalculadora</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/AppHelpDesk/"><span class="nome">AppHelpDesk</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/appMataMosquito/"><span class="nome">appMataMosquito</span><span class="onde">github</span></a></li>
+      <li><a href="https://aprendendo-react-kohl.vercel.app"><span class="nome">AprendendoReact</span><span class="onde">vercel</span></a></li>
+      <li><a href="https://willosu.github.io/Bike/"><span class="nome">Bike</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/binance-top-gl/"><span class="nome">binance-top-gl</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/Calendario/"><span class="nome">Calendario</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/CalStudere/"><span class="nome">CalStudere</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/ChaleHote/"><span class="nome">ChaleHote</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/CommentHub/"><span class="nome">CommentHub</span><span class="onde">github</span></a></li>
+      <li><a href="https://echo-net.vercel.app"><span class="nome">EchoNet</span><span class="onde">vercel</span></a></li>
+      <li><a href="https://willosu.github.io/EfeitoParallax/"><span class="nome">EfeitoParallax</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/FimProjeto/"><span class="nome">FimProjeto</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/finans/"><span class="nome">finans</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/IftmNews/"><span class="nome">IftmNews</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/MuseuNacional/"><span class="nome">MuseuNacional</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/NoticiasCidade/"><span class="nome">NoticiasCidade</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/OrcamentoDespesas/"><span class="nome">OrcamentoDespesas</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/PJFundamentos/"><span class="nome">PJFundamentos</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/Pomodoro/"><span class="nome">Pomodoro</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/PomodoroCinza/"><span class="nome">PomodoroCinza</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/ProjetoBicke/"><span class="nome">ProjetoBicke</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/ProjetoSpotify/"><span class="nome">ProjetoSpotify</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/ProvaJavaScript/"><span class="nome">ProvaJavaScript</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/RedeNeuralHebbiana/"><span class="nome">RedeNeuralHebbiana</span><span class="onde">github</span></a></li>
+      <li><a href="https://willosu.github.io/TecBlog/"><span class="nome">TecBlog</span><span class="onde">github</span></a></li>
+      <li><a href="https://wppnews.vercel.app"><span class="nome">WPP News Network</span><span class="onde">vercel</span></a></li>
+    </ul>
+    <p class="vazio">// nenhuma página com esse nome</p>
+  </section>
+
+  <footer>
+    William de Sousa Mota ·
+    <a href="https://github.com/WILLOSU">github.com/WILLOSU</a>
+  </footer>
+
+</main>
+<script>
+  // busca: esconde os itens cujo nome não tem o texto digitado
+  const busca = document.querySelector('.busca');
+  const itens = document.querySelectorAll('#todas li');
+  const vazio = document.querySelector('.vazio');
+  busca.addEventListener('input', () => {
+    const termo = busca.value.trim().toLowerCase();
+    let achou = 0;
+    itens.forEach((li) => {
+      const mostra = li.querySelector('.nome').textContent.toLowerCase().includes(termo);
+      li.style.display = mostra ? '' : 'none';
+      if (mostra) achou++;
+    });
+    vazio.style.display = achou === 0 ? 'block' : 'none';
+  });
+</script>
+</body>
+</html>

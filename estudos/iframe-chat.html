@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat da Gabi dentro do One · caderno do William</title>
+<meta name="description" content="Como colocar um chat pronto dentro de outro sistema usando iframe, explicado do meu jeito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* mesma paleta do ia-do-zero: vermelho + cinza prata */
+    --papel: #f7f7f7;
+    --tinta: #222222;
+    --tinta-suave: #5f6061;
+    --linha: #d6d6d7;
+    --destaque: #a31f34;
+    --destaque-fundo: #f8e8eb;
+    --azul: #a31f34;
+    --codigo-fundo: #2a2a2b;
+    --codigo-tinta: #e6e6e7;
+    --raio: 10px;
+    --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+    --texto: "Comic Sans MS", "Comic Neue", cursive, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--texto);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .pagina { max-width: 820px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  /* topo */
+  header { border-bottom: 2px solid var(--tinta); padding-bottom: 28px; margin-bottom: 36px; }
+  .etiqueta {
+    display: inline-block; font-family: var(--mono); font-size: 13px;
+    background: var(--tinta); color: var(--papel); padding: 3px 10px; border-radius: 4px;
+  }
+  h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; margin: 16px 0 10px; letter-spacing: -0.02em; }
+  h1 span { color: var(--destaque); }
+  .subtitulo { color: var(--tinta-suave); margin: 0; }
+  .data { font-family: var(--mono); font-size: 14px; color: var(--tinta-suave); margin-top: 14px; }
+
+  /* sumário */
+  nav { margin-bottom: 44px; }
+  nav p { font-family: var(--mono); font-size: 13px; color: var(--tinta-suave); margin: 0 0 8px; }
+  nav ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  nav a {
+    display: block; text-decoration: none; color: var(--tinta); font-size: 14px;
+    border: 1px solid var(--linha); background: #fff; padding: 5px 12px; border-radius: 999px;
+  }
+  nav a:hover { border-color: var(--destaque); color: var(--destaque); }
+
+  /* seções */
+  section { margin-bottom: 52px; scroll-margin-top: 20px; }
+  h2 {
+    font-size: 26px; margin: 0 0 16px; display: flex; align-items: baseline; gap: 12px;
+  }
+  h2 .num { font-family: var(--mono); font-size: 15px; color: var(--destaque); }
+  h3 { font-size: 18px; margin: 24px 0 8px; }
+  p { margin: 0 0 12px; }
+  ul, ol.lista { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  strong { color: var(--tinta); }
+
+  .cartao {
+    background: #fff; border: 1px solid var(--linha); border-radius: var(--raio);
+    padding: 18px 20px; margin: 14px 0;
+  }
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grade .cartao { margin: 0; }
+  .cartao .sigla { font-family: var(--mono); font-weight: 700; color: var(--destaque); font-size: 15px; }
+  .cartao .som { font-family: var(--mono); font-size: 13px; color: var(--tinta-suave); }
+  .cartao .exemplo { font-size: 15px; color: var(--tinta-suave); margin-top: 6px; }
+
+  .frase-chave {
+    border-left: 4px solid var(--destaque); background: var(--destaque-fundo);
+    padding: 12px 16px; border-radius: 0 var(--raio) var(--raio) 0; margin: 16px 0; font-weight: 600;
+  }
+
+  /* frases do diálogo */
+  .fala { font-style: italic; color: var(--tinta-suave); margin-bottom: 8px; }
+
+  /* desenhos em teclas */
+  pre.desenho {
+    background: var(--codigo-fundo); color: var(--codigo-tinta);
+    font-family: var(--mono); font-size: 14px; line-height: 1.45;
+    padding: 18px 20px; border-radius: var(--raio); overflow-x: auto; margin: 16px 0;
+  }
+  pre.desenho .q { color: #f28b9c; }
+  pre.desenho .v { color: #b9babb; font-weight: 700; }
+  .legenda-desenho { font-family: var(--mono); font-size: 12px; color: var(--tinta-suave); margin-top: -8px; }
+
+  code {
+    font-family: var(--mono); font-size: 0.9em; background: #efe9db;
+    padding: 1px 6px; border-radius: 4px;
+  }
+
+  footer {
+    border-top: 2px solid var(--tinta); padding-top: 20px; margin-top: 60px;
+    font-size: 14px; color: var(--tinta-suave);
+  }
+  footer a { color: var(--azul); }
+
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    pre.desenho { font-size: 12px; padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<main class="pagina">
+
+  <header>
+    <span class="etiqueta">caderno de estudo · trabalho</span>
+    <h1>Um chat dentro do outro: <span>iframe</span></h1>
+    <p class="subtitulo">O que eu entendi da conversa dos devs sobre levar o chat da Gabi para dentro do One.</p>
+    <p class="data">William de Sousa Mota · 01/12/2026</p>
+  </header>
+
+  <nav aria-label="Sumário">
+    <p>// sumário</p>
+    <ol>
+      <li><a href="#nome">O nome certo</a></li>
+      <li><a href="#caminhos">Os dois caminhos</a></li>
+      <li><a href="#frases">As frases</a></li>
+      <li><a href="#dicionario">Dicionário</a></li>
+      <li><a href="#bolso">Frase de bolso</a></li>
+    </ol>
+  </nav>
+
+  <section id="nome">
+    <h2><span class="num">01</span>O nome certo</h2>
+    <p>Eu anotei "Wime Frame", mas o nome é <strong>iframe</strong> (fala "ái-freime").</p>
+    <p class="frase-chave">Pesquisar sempre como iframe, senão não acho nada.</p>
+  </section>
+
+  <section id="caminhos">
+    <h2><span class="num">02</span>Os dois caminhos</h2>
+    <p>O time quer o chat da Gabi dentro do One. Tem dois jeitos de fazer.</p>
+    <h3>Caminho A: integração por endpoint (mais trabalho)</h3>
+<pre class="desenho">
+ ┌────────── ONE ──────────┐          ┌──── GABI ────┐
+ │ tela de chat feita       │──envia──►│ endpoint 1   │
+ │ do zero no One           │◄─busca───│ endpoint 2   │
+ └──────────────────────────┘          └──────────────┘
+   <span class="q">o One faz a tela e conversa com a Gabi</span>
+</pre>
+    <h3>Caminho B: iframe (o escolhido na conversa)</h3>
+<pre class="desenho">
+ ┌────────── ONE ──────────────────────┐
+ │  página da apólice                   │
+ │  ┌──── janela (iframe) ───────────┐  │
+ │  │  chat que já existe             │  │
+ │  │  no projeto da Gabi             │  │
+ │  └─────────────────────────────────┘  │
+ └──────────────────────────────────────┘
+   <span class="q">o One só abre uma janela pro chat pronto</span>
+</pre>
+    <p>A Gabi já salva as conversas e as sessões. Então em vez de criar dois endpoints, o One só "abre uma janela" pro chat que já existe.</p>
+  </section>
+
+  <section id="frases">
+    <h2><span class="num">03</span>As frases onde eu boiei</h2>
+
+    <div class="cartao">
+      <p class="fala">"Vai ter uma tela lá na Gabi e a gente importa esse fragmento de HTML dentro do One."</p>
+      <p>A tela de chat fica no projeto da Gabi. O One não refaz essa tela, só mostra ela num quadradinho. O "fragmento de HTML" é a linha do <code>&lt;iframe&gt;</code>.</p>
+<pre class="desenho">
+&lt;iframe src="<span class="v">endereço-do-chat-da-gabi</span>"&gt;&lt;/iframe&gt;   <span class="q">← a "janela"</span>
+</pre>
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Importar muito iframe dentro do frame."</p>
+      <p>É a preocupação com o visual. Uma página de fora dentro do One pode ficar com cor, fonte e tamanho diferentes do resto da tela. Cada lugar onde a janela aparece pode precisar de um ajuste próprio.</p>
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Você pode colocar o iframe numa gota, que é o botão do zap… se mudar as cores, a gente contorna passando por tag."</p>
+      <p><strong>Gota:</strong> a bolinha flutuante no canto da tela, igual ao botão de WhatsApp dos sites. O chat abre quando clica nela.</p>
+      <p><strong>Passar por tag:</strong> mandar a cor junto no endereço da janela. A página da Gabi lê esse valor e muda a cor sozinha.</p>
+<pre class="desenho">
+ src=".../chat<span class="v">?cor=azul</span>"      <span class="q">→ no One, chat azul</span>
+ src=".../chat<span class="v">?cor=laranja</span>"   <span class="q">→ no Corp, chat laranja</span>
+</pre>
+    </div>
+
+    <div class="cartao">
+      <p class="fala">"Quem mexe no One nem sabe o que é Gabi!"</p>
+      <p>Com o iframe, quem trabalha no One não precisa conhecer o código da Gabi. Cada time cuida do seu projeto. O One só tem uma linha apontando pro chat.</p>
+    </div>
+
+  </section>
+
+
+  <section id="dicionario">
+    <h2><span class="num">04</span>Dicionário</h2>
+    <div class="grade">
+      <div class="cartao"><div class="sigla">Gabi</div>A assistente com IA que atende o cliente no WhatsApp.<div class="exemplo">Faz subscrição, proposta e emissão conversando.</div></div>
+      <div class="cartao"><div class="sigla">One</div><div class="som">"uã"</div>O sistema interno onde o Granter trabalha.<div class="exemplo">Onde ficam as solicitações.</div></div>
+      <div class="cartao"><div class="sigla">Corp</div><div class="som">"córp"</div>O portal do cliente.<div class="exemplo">Onde o cliente vê e aprova a proposta.</div></div>
+      <div class="cartao"><div class="sigla">Staging</div><div class="som">"estêidjin"</div>Ambiente de teste. Uma cópia do sistema real.<div class="exemplo">A Gabi de teste não atende cliente de verdade.</div></div>
+      <div class="cartao"><div class="sigla">iframe</div><div class="som">"ái-freime"</div>Uma janela que mostra outro site dentro da sua página.<div class="exemplo">O chat da Gabi aparecendo dentro da tela da apólice no One.</div></div>
+      <div class="cartao"><div class="sigla">Endpoint</div><div class="som">"endi-póint"</div>Um endereço que você chama pra fazer uma coisa só.<div class="exemplo">"Enviar mensagem" e "buscar conversa" seriam dois endpoints.</div></div>
+      <div class="cartao"><div class="sigla">Tag</div><div class="som">"tégui"</div>Uma marcação do HTML, como <code>&lt;div&gt;</code> e <code>&lt;iframe&gt;</code>.<div class="exemplo">Na conversa também chamaram de "tag" o valor <code>?cor=azul</code>.</div></div>
+      <div class="cartao"><div class="sigla">div</div><div class="som">"dív"</div>Uma caixa na página onde você coloca coisas.<div class="exemplo">A caixa da apólice emitida, onde a janela entraria.</div></div>
+      <div class="cartao"><div class="sigla">Gota</div>O botão redondo flutuante no canto da tela.<div class="exemplo">A bolinha verde de WhatsApp dos sites.</div></div>
+      <div class="cartao"><div class="sigla">Motion</div><div class="som">"môuxion"</div>Uma animação de exemplo do design. Não é a tela final aprovada.<div class="exemplo">O chat no design era só ideia, não regra.</div></div>
+      <div class="cartao"><div class="sigla">CORS</div><div class="som">"córs"</div>O porteiro do servidor: decide quais sites podem chamar seus endpoints.<div class="exemplo">Uma API que só aceita chamada que vem do próprio site.</div></div>
+    </div>
+  </section>
+
+  <section id="bolso">
+    <h2><span class="num">05</span>Frase de bolso</h2>
+    <p class="frase-chave">Em vez de construir o chat de novo, o One abre uma janela pro chat que a Gabi já tem.</p>
+<pre class="desenho">
+   ┌─ ONE ─────────────┐
+   │  ┌─[ janela ]──┐  │      <span class="q">quem cuida do chat?</span>
+   │  │  🤖 Gabi    │  │  ──► o projeto da Gabi
+   │  └─────────────┘  │      o One só tem 1 linha
+   └───────────────────┘
+</pre>
+  </section>
+
+  <footer>
+    <a href="../">← voltar ao índice</a> · Material autoral de estudo · William de Sousa Mota ·
+    <a href="https://github.com/WILLOSU">github.com/WILLOSU</a>
+  </footer>
+
+</main>
+</body>
+</html>
