@@ -146,21 +146,21 @@
     <p>O time quer o chat da Gabi dentro do One. Tem dois jeitos de fazer.</p>
     <h3>Caminho A: integração por endpoint (mais trabalho)</h3>
 <pre class="desenho">
- ┌────────── ONE ──────────┐          ┌──── GABI ────┐
- │ tela de chat feita       │──envia──►│ endpoint 1   │
- │ do zero no One           │◄─busca───│ endpoint 2   │
- └──────────────────────────┘          └──────────────┘
+ ┌──────── ONE ─────────┐          ┌──── GABI ────┐
+ │ tela de chat feita   │──envia──►│ endpoint 1   │
+ │ do zero no One       │◄──busca──│ endpoint 2   │
+ └──────────────────────┘          └──────────────┘
    <span class="q">o One faz a tela e conversa com a Gabi</span>
 </pre>
     <h3>Caminho B: iframe (o escolhido na conversa)</h3>
 <pre class="desenho">
- ┌────────── ONE ──────────────────────┐
- │  página da apólice                   │
- │  ┌──── janela (iframe) ───────────┐  │
- │  │  chat que já existe             │  │
- │  │  no projeto da Gabi             │  │
- │  └─────────────────────────────────┘  │
- └──────────────────────────────────────┘
+ ┌─────────────── ONE ────────────────┐
+ │  página da apólice                 │
+ │  ┌────── janela (iframe) ───────┐  │
+ │  │  chat que já existe          │  │
+ │  │  no projeto da Gabi          │  │
+ │  └──────────────────────────────┘  │
+ └────────────────────────────────────┘
    <span class="q">o One só abre uma janela pro chat pronto</span>
 </pre>
     <p>A Gabi já salva as conversas e as sessões. Então em vez de criar dois endpoints, o One só "abre uma janela" pro chat que já existe.</p>
@@ -221,9 +221,9 @@
     <h2><span class="num">05</span>Frase de bolso</h2>
     <p class="frase-chave">Em vez de construir o chat de novo, o One abre uma janela pro chat que a Gabi já tem.</p>
 <pre class="desenho">
-   ┌─ ONE ─────────────┐
-   │  ┌─[ janela ]──┐  │      <span class="q">quem cuida do chat?</span>
-   │  │  🤖 Gabi    │  │  ──► o projeto da Gabi
+   ┌─────── ONE ───────┐
+   │  ┌── janela ───┐  │      <span class="q">quem cuida do chat?</span>
+   │  │    Gabi     │  │  ──► o projeto da Gabi
    │  └─────────────┘  │      o One só tem 1 linha
    └───────────────────┘
 </pre>
