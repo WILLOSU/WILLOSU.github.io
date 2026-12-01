@@ -67,7 +67,8 @@
     border: 1px solid var(--linha); border-radius: var(--raio); padding: 10px 14px;
   }
   .lista a:hover { border-color: var(--destaque); color: var(--destaque); }
-  .lista .onde { font-family: var(--mono); font-size: 11px; color: var(--tinta-suave); }
+  .lista .onde { font-family: var(--mono); font-size: 11px; color: var(--tinta-suave); flex: none; }
+  .lista .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .vazio { display: none; font-family: var(--mono); font-size: 14px; color: var(--tinta-suave); }
 
   footer {
@@ -77,6 +78,7 @@
   footer a { color: var(--destaque); }
 
   @media (max-width: 520px) { body { font-size: 16px; } }
+  .lista a { padding: 10px 12px; } .lista .onde { font-size: 10px; }
 </style>
 </head>
 <body>
