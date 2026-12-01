@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O chat por dentro: quadrinhos · caderno do William</title>
+<meta name="description" content="Quadrinhos explicando a arquitetura e o código do projeto labsys-will-chat: um chat dentro de outro sistema com iframe.">
+<style>
+  :root {
+    --papel: #f7f7f7; --tinta: #222222; --tinta-suave: #5f6061; --linha: #d6d6d7;
+    --destaque: #a31f34; --destaque-fundo: #f8e8eb; --codigo-fundo: #2a2a2b; --codigo-tinta: #e6e6e7;
+    --raio: 10px;
+    --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+    --texto: "Comic Sans MS", "Comic Neue", cursive, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font-family: var(--texto); font-size: 17px; line-height: 1.65; }
+  .pagina { max-width: 820px; margin: 0 auto; padding: 48px 22px 0; }
+  .largo { max-width: 1240px; margin: 0 auto; padding: 0 22px; }
+  header { border-bottom: 2px solid var(--tinta); padding-bottom: 28px; margin-bottom: 30px; }
+  .etiqueta { display: inline-block; font-family: var(--mono); font-size: 13px; background: var(--tinta); color: var(--papel); padding: 3px 10px; border-radius: 4px; }
+  h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; margin: 16px 0 10px; letter-spacing: -0.02em; }
+  h1 span { color: var(--destaque); }
+  .subtitulo { color: var(--tinta-suave); margin: 0; }
+  .data { font-family: var(--mono); font-size: 14px; color: var(--tinta-suave); margin-top: 14px; }
+  h2 { font-size: 26px; margin: 0 0 16px; display: flex; align-items: baseline; gap: 12px; }
+  h2 .num { font-family: var(--mono); font-size: 15px; color: var(--destaque); }
+  section { margin-bottom: 44px; }
+  p { margin: 0 0 12px; }
+  .frase-chave { border-left: 4px solid var(--destaque); background: var(--destaque-fundo); padding: 12px 16px; border-radius: 0 var(--raio) var(--raio) 0; margin: 16px 0; font-weight: 600; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .links a { display: block; text-decoration: none; color: var(--tinta); font-size: 15px; border: 1px solid var(--linha); background: #fff; padding: 6px 14px; border-radius: 999px; }
+  .links a:hover { border-color: var(--destaque); color: var(--destaque); }
+  code { font-family: var(--mono); font-size: 0.9em; background: #efe9db; padding: 1px 6px; border-radius: 4px; }
+
+  /* carrossel */
+  .carrossel { position: relative; background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 18px; }
+  .janela { overflow: hidden; transition: height .35s ease; }
+  .trilho { display: flex; align-items: flex-start; transition: transform .35s ease; }
+  .slide { flex: 0 0 100%; margin: 0; min-width: 0; }
+  .slide img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--linha); background: var(--papel); cursor: zoom-in; }
+  figcaption { padding: 14px 4px 0; max-width: 860px; }
+  .qn { font-family: var(--mono); font-size: 12px; background: var(--tinta); color: var(--papel); padding: 2px 8px; border-radius: 4px; margin-right: 10px; vertical-align: 3px; }
+  figcaption strong { font-size: 21px; }
+  figcaption p { margin: 8px 0 0; }
+  .repara { color: var(--tinta-suave); }
+  .repara b { color: var(--destaque); }
+  .controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .seta { font-family: var(--mono); font-size: 15px; border: 1px solid var(--linha); background: #fff; color: var(--tinta); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .seta:hover { border-color: var(--destaque); color: var(--destaque); }
+  .seta:disabled { opacity: .35; cursor: default; }
+  .pontos { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .ponto { width: 12px; height: 12px; border-radius: 50%; border: 0; background: var(--linha); cursor: pointer; padding: 0; }
+  .ponto.ativo { background: var(--destaque); }
+  .contador { font-family: var(--mono); font-size: 13px; color: var(--tinta-suave); text-align: center; margin-top: 8px; }
+  .dica { font-family: var(--mono); font-size: 12px; color: var(--tinta-suave); margin-top: 10px; }
+
+  footer { border-top: 2px solid var(--tinta); padding-top: 20px; margin: 60px auto 0; max-width: 820px; padding-bottom: 60px; font-size: 14px; color: var(--tinta-suave); }
+  footer a { color: var(--destaque); }
+  @media (max-width: 520px) { body { font-size: 16px; } .carrossel { padding: 10px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="pagina">
+    <header>
+      <span class="etiqueta">caderno de estudo · trabalho</span>
+      <h1>O chat por dentro: <span>quadrinhos</span></h1>
+      <p class="subtitulo">A arquitetura e o código do projeto <code>labsys-will-chat</code>, explicados quadro a quadro: um chat dentro de outro sistema com iframe.</p>
+      <p class="data">William de Sousa Mota · 01/12/2026</p>
+    </header>
+
+    <section>
+      <h2><span class="num">01</span>O que é o projeto</h2>
+      <p>Eu montei 4 sites no meu computador pra ver funcionando tudo o que eu tinha estudado na teoria: o <strong>LabSys</strong> (sistema do laboratório), o <strong>Portal do Produtor</strong> (site do cliente), o <strong>Will</strong> (o chat) e um <strong>site estranho</strong> (pra testar o bloqueio).</p>
+      <p class="frase-chave">O chat inteiro mora no Will. Os outros sistemas só abrem uma janela pra ele.</p>
+      <ul class="links">
+        <li><a href="iframe-chat.html">← a teoria: um chat dentro do outro</a></li>
+        <li><a href="https://github.com/WILLOSU/labsys-will-chat">o código no GitHub</a></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="largo">
+    <h2><span class="num">02</span>Os quadrinhos</h2>
+    <div class="carrossel">
+      <div class="janela"><div class="trilho" id="trilho">
+      <figure class="slide" data-i="0">
+        <a href="labsys-will-chat/Q0-caminho.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q0-caminho.png" alt="Quadro 0: O caminho: quem chama quem"></a>
+        <figcaption>
+          <span class="qn">QUADRO 0</span><strong>O caminho: quem chama quem</strong>
+          <p>O mapa do projeto inteiro. São 4 sites, cada um numa porta, e 9 setas numeradas mostrando quem chama quem. Todo o resto dos quadrinhos abre uma caixa deste mapa.</p>
+          <p class="repara"><b>Repara:</b> Siga as setas na ordem, de 1 a 9. As vermelhas tracejadas são as que o navegador bloqueia.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="1">
+        <a href="labsys-will-chat/Q1-iniciar.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q1-iniciar.png" alt="Quadro 1: Liga os 4 sites"></a>
+        <figcaption>
+          <span class="qn">QUADRO 1</span><strong>Liga os 4 sites</strong>
+          <p>O arquivo que liga tudo com um comando só. Cada site ganha uma porta: LabSys na 3000, Portal na 3001, Will na 4000 e o Site estranho na 5000.</p>
+          <p class="repara"><b>Repara:</b> Porta diferente é site diferente pro navegador. É isso que deixa testar CORS e frame-ancestors no próprio computador.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="2">
+        <a href="labsys-will-chat/Q2-labsys.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q2-labsys.png" alt="Quadro 2: LabSys: div, iframe, gota e motion"></a>
+        <figcaption>
+          <span class="qn">QUADRO 2</span><strong>LabSys: div, iframe, gota e motion</strong>
+          <p>O sistema que recebe o chat. Ele não sabe nada do Will: tem uma caixa (div) e uma linha de iframe. A gota é o mesmo chat numa janela flutuante, e a animação é só CSS.</p>
+          <p class="repara"><b>Repara:</b> Balão 5: o Caminho B inteiro cabe em UMA linha.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="3">
+        <a href="labsys-will-chat/Q3-chat-cor-sessao.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q3-chat-cor-sessao.png" alt="Quadro 3: A tela do chat: cor, sessão e buscar"></a>
+        <figcaption>
+          <span class="qn">QUADRO 3</span><strong>A tela do chat: cor, sessão e buscar</strong>
+          <p>A página que vai dentro da janela. Ela lê a cor no endereço, descobre de quem é a conversa (sessão) e busca as mensagens no servidor.</p>
+          <p class="repara"><b>Repara:</b> Balão 5: o endereço é curto (/api) porque a página mora no próprio Will. Não passa pelo CORS.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="4">
+        <a href="labsys-will-chat/Q4-chat-paginacao-enviar.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q4-chat-paginacao-enviar.png" alt="Quadro 4: A tela do chat: paginação, enviar e staging"></a>
+        <figcaption>
+          <span class="qn">QUADRO 4</span><strong>A tela do chat: paginação, enviar e staging</strong>
+          <p>A conversa vem em pedaços de 10. O botão busca o próximo pedaço só quando você quer. Enviar usa o mesmo endereço, com POST.</p>
+          <p class="repara"><b>Repara:</b> Balão 6: depois de enviar, a tela busca tudo de novo. Por isso a resposta aparece.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="5">
+        <a href="labsys-will-chat/Q5-servidor-guardar.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q5-servidor-guardar.png" alt="Quadro 5: Servidor: sites amigos, guardar e falas prontas"></a>
+        <figcaption>
+          <span class="qn">QUADRO 5</span><strong>Servidor: sites amigos, guardar e falas prontas</strong>
+          <p>A lista de sites amigos, as funções de ler e gravar o arquivo das conversas e as falas prontas do Will.</p>
+          <p class="repara"><b>Repara:</b> Balão 5: as falas prontas são um if por palavra. No projeto 2, essa parte vira IA.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="6">
+        <a href="labsys-will-chat/Q6-servidor-seguranca.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q6-servidor-seguranca.png" alt="Quadro 6: Servidor: segurança"></a>
+        <figcaption>
+          <span class="qn">QUADRO 6</span><strong>Servidor: segurança</strong>
+          <p>As duas regras de segurança. O frame-ancestors diz quem pode abrir o chat numa janela. O CORS diz quem pode chamar os endpoints.</p>
+          <p class="repara"><b>Repara:</b> Quem barra de verdade é o navegador: ele lê essas regras e bloqueia o site estranho.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="7">
+        <a href="labsys-will-chat/Q7-servidor-endpoints.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q7-servidor-endpoints.png" alt="Quadro 7: Servidor: os 2 endpoints"></a>
+        <figcaption>
+          <span class="qn">QUADRO 7</span><strong>Servidor: os 2 endpoints</strong>
+          <p>Dois endpoints no mesmo endereço: POST guarda a mensagem e GET busca a conversa, um pedaço por vez (paginação).</p>
+          <p class="repara"><b>Repara:</b> Balão 4: gravar no arquivo é o que faz o F5 não apagar nada.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="8">
+        <a href="labsys-will-chat/Q8-caminho-a.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q8-caminho-a.png" alt="Quadro 8: Caminho A: o LabSys chama o Will direto"></a>
+        <figcaption>
+          <span class="qn">QUADRO 8</span><strong>Caminho A: o LabSys chama o Will direto</strong>
+          <p>O caminho trabalhoso: o LabSys faz a tela, a sessão e as chamadas na mão, com o endereço completo de outro site.</p>
+          <p class="repara"><b>Repara:</b> Esse arquivo existe só pra comparar. Na decisão da reunião, só o iframe seria feito.</p>
+        </figcaption>
+      </figure>
+      <figure class="slide" data-i="9">
+        <a href="labsys-will-chat/Q9-site-estranho.png" target="_blank" rel="noopener" title="abrir em tamanho grande"><img src="labsys-will-chat/Q9-site-estranho.png" alt="Quadro 9: Site estranho: os 2 bloqueios"></a>
+        <figcaption>
+          <span class="qn">QUADRO 9</span><strong>Site estranho: os 2 bloqueios</strong>
+          <p>Um site de fora usando o mesmo código. A diferença está no Will: a porta 5000 não está na lista de amigos.</p>
+          <p class="repara"><b>Repara:</b> Abra o site e aperte F12 → Console pra ver as duas mensagens de bloqueio.</p>
+        </figcaption>
+      </figure>
+      </div></div>
+      <div class="controles">
+        <button class="seta" id="ant">← anterior</button>
+        <div class="pontos" id="pontos"><button class="ponto" data-i="0" aria-label="Quadro 0"></button><button class="ponto" data-i="1" aria-label="Quadro 1"></button><button class="ponto" data-i="2" aria-label="Quadro 2"></button><button class="ponto" data-i="3" aria-label="Quadro 3"></button><button class="ponto" data-i="4" aria-label="Quadro 4"></button><button class="ponto" data-i="5" aria-label="Quadro 5"></button><button class="ponto" data-i="6" aria-label="Quadro 6"></button><button class="ponto" data-i="7" aria-label="Quadro 7"></button><button class="ponto" data-i="8" aria-label="Quadro 8"></button><button class="ponto" data-i="9" aria-label="Quadro 9"></button></div>
+        <button class="seta" id="prox">próximo →</button>
+      </div>
+      <div class="contador" id="contador">1 de 10</div>
+      <p class="dica">// dica: use as setas do teclado ← →. Clique no quadro pra abrir em tamanho grande.</p>
+    </div>
+  </section>
+
+  <div class="pagina">
+    <section>
+      <h2><span class="num">03</span>Como ler</h2>
+      <p>Comece pelo <strong>Quadro 0</strong>, o mapa. Cada quadro seguinte abre um arquivo desse mapa.</p>
+      <p>Cada <strong>balão numerado</strong> aponta pra uma linha do código. A <strong>cor do sublinhado</strong> é a ideia (a legenda fica embaixo de cada quadro). No fim de cada quadro, o <strong>"como pensei"</strong> é a explicação do meu jeito.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <a href="../">← voltar ao índice</a> · Material autoral de estudo · William de Sousa Mota ·
+  <a href="https://github.com/WILLOSU">github.com/WILLOSU</a>
+</footer>
+
+<script>
+  const trilho = document.getElementById("trilho");
+  const slides = [...trilho.querySelectorAll(".slide")];
+  const pontos = [...document.querySelectorAll(".ponto")];
+  const ant = document.getElementById("ant"), prox = document.getElementById("prox");
+  const contador = document.getElementById("contador");
+  let atual = 0;
+
+  // vai pro quadro de número i (o trilho anda pro lado com transform)
+  function ir(i) {
+    atual = Math.max(0, Math.min(slides.length - 1, i));
+    trilho.style.transform = "translateX(" + (-atual * 100) + "%)";
+    ajustarAltura();
+    marcar();
+  }
+  // a caixa fica com a altura do quadro que está aparecendo
+  const janela = document.querySelector(".janela");
+  function ajustarAltura() { janela.style.height = slides[atual].offsetHeight + "px"; }
+  window.addEventListener("load", ajustarAltura);
+  slides.forEach(sl => sl.querySelector("img").addEventListener("load", ajustarAltura));
+  window.addEventListener("resize", ajustarAltura);
+  // atualiza bolinhas, contador e botões
+  function marcar() {
+    pontos.forEach((p, i) => p.classList.toggle("ativo", i === atual));
+    contador.textContent = (atual + 1) + " de " + slides.length;
+    ant.disabled = atual === 0;
+    prox.disabled = atual === slides.length - 1;
+  }
+  ant.onclick = () => ir(atual - 1);
+  prox.onclick = () => ir(atual + 1);
+  pontos.forEach((p, i) => p.onclick = () => ir(i));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") ir(atual + 1);
+    if (e.key === "ArrowLeft") ir(atual - 1);
+  });
+  // no celular: arrastar o dedo pro lado troca o quadro
+  let inicioX = null;
+  trilho.addEventListener("touchstart", (e) => { inicioX = e.touches[0].clientX; }, { passive: true });
+  trilho.addEventListener("touchend", (e) => {
+    if (inicioX === null) return;
+    const dx = e.changedTouches[0].clientX - inicioX;
+    if (dx < -40) ir(atual + 1);
+    if (dx > 40) ir(atual - 1);
+    inicioX = null;
+  });
+  marcar();
+</script>
+</body>
+</html>
