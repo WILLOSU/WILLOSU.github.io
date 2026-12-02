@@ -95,6 +95,7 @@
     <div class="destaques">
       <a href="https://willosu.github.io/PortifolioA/"><strong>Portfólio</strong><small>quem eu sou e o que eu faço</small></a>
       <a href="https://willosu.github.io/ia-do-zero/"><strong>Fundamentos de IA</strong><small>caderno de estudo autoral</small></a>
+      <a href="https://github.com/WILLOSU/meus-comandos"><strong>Meus comandos</strong><small>caderno de comandos (privado, só eu abro)</small></a>
     </div>
   </section>
 
@@ -139,6 +140,12 @@
 
 </main>
 <script>
+  // ordem alfabética: arruma a lista "Todas as páginas" pelo nome, sozinha, toda vez que a página abre
+  const lista = document.querySelector('#todas');
+  [...lista.querySelectorAll('li')]
+    .sort((a, b) => a.querySelector('.nome').textContent.localeCompare(b.querySelector('.nome').textContent, 'pt', { sensitivity: 'base' }))
+    .forEach((li) => lista.appendChild(li));
+
   // busca: esconde os itens cujo nome não tem o texto digitado
   const busca = document.querySelector('.busca');
   const itens = document.querySelectorAll('#todas li');
